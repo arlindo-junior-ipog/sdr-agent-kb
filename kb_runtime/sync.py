@@ -87,8 +87,11 @@ def apply(plan,conn,backup_path,expected_count=None):
     register_vector(conn)
     before=snapshot(conn);conn.commit()
     backup_path.parent.mkdir(parents=True,exist_ok=True)
-    if backup_path.exists():raise ValueError('Backup path already exists; choose a new path')
-    backup_path.write_text(json.dumps(before,ensure_ascii=False,default=str),encoding='utf8')
+    if backup_path.exists():
+        saved=json.loads(backup_path.read_text(encoding='utf8'))
+        if fingerprint(saved)!=fingerprint(before):raise ValueError('Existing backup differs from current database; choose a new backup path')
+    else:
+        backup_path.write_text(json.dumps(before,ensure_ascii=False,default=str),encoding='utf8')
     with conn.transaction():
         conn.execute('LOCK TABLE kb.cursos, kb.chunks IN SHARE ROW EXCLUSIVE MODE')
         if fingerprint(snapshot(conn))!=fingerprint(before):raise RuntimeError('KB changed since backup; no changes applied')
@@ -102,7 +105,7 @@ def apply(plan,conn,backup_path,expected_count=None):
             if d['camada']=='curso':
                 conn.execute('''INSERT INTO kb.cursos(id_crm,nivel,nome,modalidades,carga_horaria,duracao,cidades,pre_requisitos,certificacao,atualizado_em,dono,fonte_arquivo,hash_conteudo)
                     VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                    ON CONFLICT(id_crm) DO UPDATE SET nivel=EXCLUDED.nivel,nome=EXCLUDED.nome,modalidades=EXCLUDED.modalidades,carga_horaria=EXCLUDED.carga_horaria,duracao=EXCLUDED.duracao,cidades=EXCLUDED.cidades,pre_requisitos=EXCLUDED.pre_requisitos,certificacao=EXCLUDED.certificacao,atualizado_em=EXCLUDED.atualizado_em,dono=EXCLUDED.dono,fonte_arquivo=EXCLUDED.fonte_arquivo,hash_conteudo=EXCLUDED.hash_conteudo''',
+                    ON CONFLICT(id_crm) DO UPDATE SET nivel=EXCLUDED.nivel,nome=EXCLUDED.nome,modalidades=EXCLUDED.modalidades,carga_horaria=EXCLUDED.carga_horaria,duracao=EXCLUDED.duracao,cidades=EXCLUDED.cidades,pre_requisitos=EXCLUDED.pre_requisitos,certificacao=EXCLUDED.certificacao,atualizado_em=GREATEST(kb.cursos.atualizado_em,EXCLUDED.atualizado_em),dono=EXCLUDED.dono,fonte_arquivo=EXCLUDED.fonte_arquivo,hash_conteudo=EXCLUDED.hash_conteudo''',
                     (d['id_crm'],fm['nivel'],fm['nome'],fm['modalidades'],fm.get('carga_horaria'),fm.get('duracao'),fm.get('cidades',[]),fm.get('pre_requisitos'),fm.get('certificacao'),fm['atualizado_em'],fm['dono'],d['fonte'],d['hash']))
                 conn.execute('DELETE FROM kb.chunks WHERE camada=%s AND id_crm=%s',('curso',d['id_crm']))
             else:conn.execute('DELETE FROM kb.chunks WHERE camada=%s AND fonte=%s',('institucional',d['fonte']))
