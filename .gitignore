@@ -1,2 +1,4 @@
-**/originais/
 .env
+__pycache__/
+.kb-cache/
+kb-backup*.json

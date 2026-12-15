@@ -1,0 +1,11 @@
+{
+  "provider": "gemini",
+  "model": "gemini-embedding-2",
+  "dimensions": 768,
+  "normalized": true,
+  "document_input": "title: {titulo_do_documento} — {secao} | text: {conteudo_do_trecho}",
+  "query_input": "task: search result | query: {consulta}",
+  "verified_on": "2026-12-15",
+  "source_module": "orchestrator/sdr/embeddings.py (projeto sdr-ipog)",
+  "note": "Uma amostra do indice anterior nao foi compativel com o modelo configurado. A atualizacao exige regeneracao integral, sem misturar vetores antigos."
+}
