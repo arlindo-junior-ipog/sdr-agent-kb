@@ -1,25 +1,24 @@
-name: Reindex KB
+name: Validate KB
 
 on:
   push:
     branches: [main]
-    paths:
-      - "**/*.md"
+    paths: ['produtos/**', 'institucional/**', 'kb_runtime/**', 'ingest.py', 'tests/**', 'requirements-kb.txt']
+  pull_request:
+    paths: ['produtos/**', 'institucional/**', 'kb_runtime/**', 'ingest.py', 'tests/**', 'requirements-kb.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  reindex:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-
-      - name: Instalar dependências
-        run: pip install -r requirements.txt
-
-      - name: Rodar ingestão
-        run: python ingest.py
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          python-version: '3.12'
+      - run: pip install -r requirements-kb.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python ingest.py --check
