@@ -1,6 +1,6 @@
 # Base de conhecimento do SDR IPOG
 
-O catálogo ativo em `produtos/` contém 126 cursos de pós-graduação e extensão,
+O catálogo ativo em `produtos/` contém 127 cursos de pós-graduação e extensão,
 com um único `curso_id` por curso. A versão foi reconciliada com a branch
 `atualizacao-cursos-pdfs-originais` e com o schema `kb` do projeto SDR.
 
@@ -57,9 +57,13 @@ A pontuação de similaridade é apoio à revisão; não confirma equivalência 
 
 ## Pendências de cobertura
 
-A atualização mantém o catálogo confirmado de 126 cursos. Ela não equivale à
+A atualização mantém o catálogo confirmado de 127 cursos. Ela não equivale à
 conversão de todos os PDFs da pasta de originais. Os históricos da branch de
 origem registram cursos deixados de fora por extração insegura ou identificação
-incompleta: 1208, 1067, 659, 842, 1366, 1317, 1398, 1305, 36, 1146,
+incompleta: 1208, 1067, 659, 842, 1366, 1317, 1398, 1305, 36,
 1469, 1465, 1512, 1477 e 1547. Eles precisam de revisão específica antes de
 serem ativados. Os 12 materiais de graduação permanecem fora do escopo.
+
+
+Gestão Estratégica de Logística (ID 1146) foi incluído no catálogo ativo a partir
+do PDF GELEAD: 360 horas, 12 módulos e EaD com estudo assíncrono e workshops de práticas ao vivo.
